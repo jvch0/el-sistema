@@ -68,7 +68,7 @@ const SFX_ASSETS = {
 
 function syncBgm() {
   if (!bgmEl) return;
-  if (musicOn && audioUnlocked) {
+  if (musicOn && audioUnlocked && !document.hidden) {
     bgmEl.play().catch(() => {});
   } else {
     bgmEl.pause();
@@ -119,6 +119,14 @@ export function initAudio() {
 
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', unlock);
+  document.addEventListener('visibilitychange', syncBgm);
+  window.addEventListener('pagehide', () => {
+    if (bgmEl) bgmEl.pause();
+  });
+  window.addEventListener('blur', () => {
+    if (bgmEl) bgmEl.pause();
+  });
+  window.addEventListener('focus', syncBgm);
 }
 
 function tone(freq, delay, duration, type = 'sine', volume = 0.04) {

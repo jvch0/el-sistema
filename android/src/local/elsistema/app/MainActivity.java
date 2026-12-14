@@ -153,6 +153,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         if (webView != null) {
+            webView.evaluateJavascript("window.dispatchEvent(new Event('pagehide'));", null);
             webView.onPause();
         }
         super.onPause();
@@ -163,6 +164,7 @@ public class MainActivity extends Activity {
         super.onResume();
         if (webView != null) {
             webView.onResume();
+            webView.evaluateJavascript("window.dispatchEvent(new Event('focus'));", null);
         }
     }
 

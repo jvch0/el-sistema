@@ -1,6 +1,6 @@
 // Persistencia local en IndexedDB (una sola partida, clave "main").
 
-const DB_NAME = 'el-sistema';
+const DB_NAME = 'el-sistema-v2';
 const DB_VERSION = 1;
 const STORE = 'game';
 const KEY = 'main';
