@@ -1,0 +1,5 @@
+android/keystore.jks
+android/keystore.properties
+android/build/
+android/assets/
+android/*.idsig
