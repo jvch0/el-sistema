@@ -883,6 +883,78 @@ export function modePromptHTML(game) {
   </div>`;
 }
 
+export const TUTORIAL_TABS = [
+  {
+    title: 'Estado y Nivel',
+    lead: 'Tu centro de mando como Jugador.',
+    points: [
+      'Muestra tu nombre, clase elegida, nivel, rango (E a S) y barra de XP.',
+      'Las barras de colores resumen tus 5 atributos: FUE, AGI, VIT, INT y PER.',
+      'Si defines un objetivo de peso en CUERPO, subir de nivel también premia o exige constancia con tu meta.',
+    ],
+  },
+  {
+    title: 'Quest Diario',
+    lead: 'Tu entrenamiento físico diario adaptado a tu clase.',
+    points: [
+      'Cada clase (Luchador, Tanque, Explorador, Erudito) recibe 5 ejercicios distintos.',
+      'La dificultad sube +12 % con cada nivel. Marca las 5 tareas y pulsa FINALIZAR QUEST antes de medianoche.',
+      'Si fallas el quest, se abre la Zona de Penalización durante 24 h.',
+    ],
+  },
+  {
+    title: 'Misiones Mentales',
+    lead: 'Hábitos diarios para entrenar INT y PER.',
+    points: [
+      'Incluye Sueño, Enfoque/Estudio e Hidratación, y puedes añadir tus propios hábitos en GESTIONAR.',
+      'Cada hábito suma XP y atributos una vez al día.',
+      'Son misiones de bonificación: nunca activan la Zona de Penalización.',
+    ],
+  },
+  {
+    title: 'Cuerpo y Nutrición',
+    lead: 'Seguimiento físico y planificador semanal 100 % offline.',
+    points: [
+      'En CUERPO registras altura, peso, IMC y objetivo (bajar, mantener o subir).',
+      'En NUTRICIÓN gestionas tu despensa e ingredientes propios y generas dos planes semanales con lista de compra.',
+    ],
+  },
+  {
+    title: 'Evolución y Modos',
+    lead: 'Tu avatar y el nivel de exigencia del Sistema.',
+    points: [
+      'En EVOLUCIÓN eliges tu avatar y ves su progreso desde Etapa E (novato) hasta S (Monarca).',
+      'Desde la barra superior alternas entre Modo Normal y Modo Sistema Real (bloqueo DumbLock de 30+ min al fallar, con 2 pases semanales al cumplir 7 días de racha).',
+    ],
+  },
+];
+
+export function tutorialWindowHTML(step = 0) {
+  const idx = Math.max(0, Math.min(TUTORIAL_TABS.length - 1, Number(step) || 0));
+  const tab = TUTORIAL_TABS[idx];
+  const tabsHTML = TUTORIAL_TABS.map(
+    (item, i) =>
+      `<button type="button" class="tutorial-tab${i === idx ? ' active' : ''}" data-action="tutorial-tab" data-step="${i}">${i + 1}. ${esc(item.title)}</button>`,
+  ).join('');
+  const pointsHTML = tab.points.map((p) => `<li>${esc(p)}</li>`).join('');
+
+  return `<div class="tutorial-box">
+    <div class="tutorial-tabs" role="tablist">${tabsHTML}</div>
+    <div class="tutorial-body">
+      <h3>${esc(tab.title)}</h3>
+      <p class="tutorial-lead">${esc(tab.lead)}</p>
+      <ul class="tutorial-list">${pointsHTML}</ul>
+    </div>
+    <div class="tutorial-actions">
+      <div class="tutorial-nav">
+        <button type="button" class="btn btn-ghost" data-action="tutorial-tab" data-step="${idx - 1}" ${idx === 0 ? 'disabled' : ''}>ANTERIOR</button>
+        <button type="button" class="btn btn-primary" data-action="tutorial-tab" data-step="${idx + 1}" ${idx === TUTORIAL_TABS.length - 1 ? 'disabled' : ''}>SIGUIENTE</button>
+      </div>
+      <button type="button" class="btn btn-danger" data-action="close-tutorial">CERRAR TUTORIAL</button>
+    </div>
+  </div>`;
+}
+
 function renderPenalty(game) {
   const penalty = game.pendingPenalty;
   if (!penalty) return '';

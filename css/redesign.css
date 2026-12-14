@@ -1648,3 +1648,75 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* --- Tutorial por pestañas (primer registro) ----------------------- */
+
+.tutorial-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tutorial-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tutorial-tab {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(168, 85, 247, 0.06);
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tutorial-tab.active {
+  border-color: var(--cyan);
+  color: var(--text);
+  background: rgba(168, 85, 247, 0.22);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+}
+
+.tutorial-body {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(6, 5, 12, 0.6);
+}
+
+.tutorial-body h3 {
+  margin: 0 0 4px;
+  color: var(--cyan-soft);
+  font-size: 16px;
+}
+
+.tutorial-lead {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tutorial-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.tutorial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tutorial-nav {
+  display: flex;
+  gap: 8px;
+}

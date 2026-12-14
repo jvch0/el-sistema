@@ -136,6 +136,24 @@ function openModePrompt() {
   });
 }
 
+let tutorialStep = 0;
+
+function openTutorial(step = 0) {
+  tutorialStep = Math.max(0, Number(step) || 0);
+  return openWindow({
+    title: 'GUÍA DEL SISTEMA',
+    code: 'TUTORIAL',
+    size: 'md',
+    render: () => UI.tutorialWindowHTML(tutorialStep),
+    onClose: () => {
+      if (game?.meta?.tutorialPending) {
+        game.meta.tutorialPending = false;
+        persist();
+      }
+    },
+  });
+}
+
 async function init() {
   registerServiceWorker();
   UI.initAudio();
@@ -159,7 +177,9 @@ async function init() {
   handleEvents(events);
   startTicker();
 
-  if (!needsDumbLockAcceptance(game) && !isDumbLockLocked(game) && !sessionStorage.getItem('el_sistema_mode_prompted')) {
+  if (!needsDumbLockAcceptance(game) && !isDumbLockLocked(game) && game.meta?.tutorialPending) {
+    openTutorial(0);
+  } else if (!needsDumbLockAcceptance(game) && !isDumbLockLocked(game) && !sessionStorage.getItem('el_sistema_mode_prompted')) {
     sessionStorage.setItem('el_sistema_mode_prompted', '1');
     openModePrompt();
   }
@@ -252,6 +272,7 @@ async function awake() {
   }
 
   game = createGame(name, classId);
+  game.meta.tutorialPending = true;
   const events = ensureToday(game);
   await persist();
   UI.sfx('notify');
@@ -273,6 +294,7 @@ async function awake() {
 
   handleEvents(events.filter((event) => event.type !== 'new-quest'));
   startTicker();
+  if (game.meta.tutorialPending) openTutorial(0);
 }
 
 async function mutate(fn) {
@@ -1324,6 +1346,25 @@ document.addEventListener('click', async (event) => {
       }
       UI.sfx('click');
       openModePrompt();
+      return;
+    }
+
+    if (action === 'tutorial-tab') {
+      tutorialStep = Math.max(0, Number(el.dataset.step) || 0);
+      UI.sfx('click');
+      refreshWindows();
+      return;
+    }
+
+    if (action === 'close-tutorial') {
+      if (game?.meta) game.meta.tutorialPending = false;
+      await persist();
+      closeAllWindows();
+      UI.sfx('notify');
+      if (!sessionStorage.getItem('el_sistema_mode_prompted')) {
+        sessionStorage.setItem('el_sistema_mode_prompted', '1');
+        openModePrompt();
+      }
       return;
     }
 

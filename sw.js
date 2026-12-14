@@ -1,6 +1,6 @@
 // Service Worker: network-first con respaldo en caché para uso offline.
 
-const VERSION = 'el-sistema-v22';
+const VERSION = 'el-sistema-v23';
 const ASSETS = [
   './',
   './index.html',
