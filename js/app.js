@@ -77,6 +77,7 @@ let game = null;
 let screen = 'dashboard';
 let syncing = false;
 let ticker = null;
+let deferredInstallPrompt = null;
 
 /* ------------------------------------------------------------------ */
 /* Infraestructura                                                     */
@@ -157,6 +158,18 @@ function openTutorial(step = 0) {
 async function init() {
   registerServiceWorker();
   UI.initAudio();
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    UI.setInstallReady(true);
+    if (game) refresh();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    UI.setInstallReady(false);
+    if (game) refresh();
+  });
 
   try {
     game = hydrateGame(await loadGame());
@@ -1295,6 +1308,16 @@ document.addEventListener('click', async (event) => {
 
     if (action === 'toggle-music') {
       await toggleMusic();
+      return;
+    }
+
+    if (action === 'install-pwa') {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      UI.setInstallReady(false);
+      refresh();
       return;
     }
 

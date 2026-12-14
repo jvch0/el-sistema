@@ -48,6 +48,7 @@ import {
 
 let soundOn = true;
 let musicOn = true;
+let installReady = false;
 let bootClass = 'fighter';
 let audioCtx = null;
 let bgmEl = null;
@@ -82,6 +83,10 @@ export function setSound(on) {
 export function setMusic(on) {
   musicOn = !!on;
   syncBgm();
+}
+
+export function setInstallReady(on) {
+  installReady = !!on;
 }
 
 function preloadSfx() {
@@ -372,6 +377,7 @@ function renderTopbar(screen, game) {
         .join('')}
     </nav>
     <div class="audio-toggles" aria-label="Controles rápidos">
+      ${installReady ? '<button type="button" class="audio-pill on" data-action="install-pwa" title="Instalar como aplicación independiente">⬇ INSTALAR</button>' : ''}
       <button type="button" class="audio-pill ${isReal ? 'real' : 'on'}" data-action="open-mode-prompt" title="Cambiar modo del Sistema">${isReal ? '⛓ SISTEMA REAL' : '◈ NORMAL'}</button>
       <button type="button" class="audio-pill ${musicActive ? 'on' : 'off'}" data-action="toggle-music" aria-pressed="${musicActive}" title="${musicActive ? 'Quitar música' : 'Poner música'}">♪ MÚSICA</button>
       <button type="button" class="audio-pill ${soundActive ? 'on' : 'off'}" data-action="toggle-sound" aria-pressed="${soundActive}" title="${soundActive ? 'Quitar efectos' : 'Poner efectos'}">◈ SFX</button>
@@ -876,6 +882,7 @@ function renderDumbLockGate(game) {
 export function modePromptHTML(game) {
   const current = game?.settings?.systemMode === 'real' ? 'real' : 'normal';
   const mins = Number(game?.settings?.dumbLockMinutes) || 30;
+  const isAndroidApk = typeof window !== 'undefined' && !!window.AndroidBridge;
   return `<div class="mode-prompt">
     <p class="dim small">Elige cómo opera El Sistema hoy. Puedes cambiar de modo cuando quieras (salvo durante un bloqueo activo).</p>
     <div class="mode-cards">
@@ -888,6 +895,11 @@ export function modePromptHTML(game) {
         <span>Activa bloqueo DumbLock (${mins} min) al fallar un quest, con ejercicios obligatorios y pases por racha de 7 días.</span>
       </button>
     </div>
+    ${
+      isAndroidApk
+        ? ''
+        : '<p class="dim small" style="margin-top:10px">En navegador web el bloqueo aplica dentro de El Sistema. Para bloqueo sobre otras apps en Android, <a href="https://github.com/jvch0/el-sistema/releases/latest" target="_blank" rel="noopener" style="color:var(--cyan)">descarga el APK</a>.</p>'
+    }
   </div>`;
 }
 
